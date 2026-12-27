@@ -1,0 +1,185 @@
+
+
+/*
+ * Copyright (c) 2020 The ZMK Contributors
+ *
+ * SPDX-License-Identifier: MIT
+ */
+ 
+
+#include <behaviors.dtsi>
+#include <dt-bindings/zmk/keys.h>
+
+#define DEF_L 0
+#define NAV_L 1
+#define NUM_L 2
+#define SYM_L 3
+#define OTH_L 4
+
+// Namen nach US-Position, das OS macht daraus Umlaute
+#define DE_AE SQT    // ä
+#define DE_OE SEMI   // ö
+#define DE_UE LBKT   // ü
+#define DE_SZ MINUS  // ß
+
+// Using layer taps on thumbs, having quick tap as well helps w/ repeating space/backspace
+&lt { 
+	quick_tap_ms = <200>; 
+};
+
+
+/ {
+	behaviors {
+        hm: homerow_mods {
+            compatible = "zmk,behavior-hold-tap";
+            label = "homerow mods";
+            #binding-cells = <2>;
+            tapping_term_ms = <225>;
+            flavor = "tap-preferred";
+            bindings = <&kp>, <&kp>;
+        };
+    };
+
+    combos {
+        compatible = "zmk,combos";
+
+        combo_ae {
+            timeout-ms = <50>;
+            key-positions = <11 3>;   // anpassen!
+            bindings = <&kp DE_AE>;
+        };
+        combo_oe {
+            timeout-ms = <50>;
+            key-positions = <8 3>;
+            bindings = <&kp DE_OE>;
+        };
+        combo_ue {
+            timeout-ms = <50>;
+            key-positions = <7 3>;
+            bindings = <&kp DE_UE>;
+        };
+        combo_sz {
+            timeout-ms = <50>;
+            key-positions = <11 12>;
+            bindings = <&kp DE_SZ>;
+        };
+    };
+
+};
+
+
+
+/ {
+    keymap {
+        compatible = "zmk,keymap";
+/*
+                +-----+                             +-----+
+          +-----+  E  +-----+                 +-----+  I  +-----+
+    +-----+  W  +-----+  R  +-----+     +-----+  U  +-----+  O  +-----+
+    |  Q  +-----+C[D] +-----+A[T] |     |A[Z] +-----+C[K] +-----+  P  |
+    +-----+  S  +-----+S[F] +-----+     +-----+S[J] +-----+  L  +-----+
+    |  A  +-----+  C  +-----+G[G] |     |G[H] +-----+  N  +-----+  Y  |
+    +-----+  X  +-----+  V  +-----+     +-----+  B  +-----+  M  +-----+
+          +-----+     +-----+       STD       +-----+     +-----+
+                        +-----+              +-----+
+                        |[SYM]+-----+  +-----+[NAV]|
+                        | TAB |[NUM]|  |[NAV]| B.S |
+                        +-----+ RET |  | SPC +-----+
+                              +-----+  +-----+                        */
+
+		default_layer {
+			bindings = <
+			&kp Q      	&kp W       &kp E       	&kp R    	&hm LALT T 	&hm RALT Z        &kp U        &kp I       &kp O       &kp P
+			&kp A  		&kp S 		&hm LCTRL D  	&hm LSHFT F &hm LGUI G   &hm RGUI H 	&hm RSHFT J  &hm LCTRL K  &kp L  &kp Y
+						&kp X      &kp C        &kp V                       &kp B        &kp N        &kp M
+						&lt SYM_L TAB  &lt NUM_L RET               &lt NAV_L SPACE     &lt OTH_L BKSP
+			>;
+		}; 			
+
+		/*
+						+-----+                             +-----+
+				+-----+  <  +-----+                 +-----+  '  +-----+
+			+-----+  :  +-----+  >  +-----+     +-----+  ?  +-----+  "  +-----+
+			|  ;  +-----+  (  +-----+  .  |     |  !  +-----+  -  +-----+  *  |
+			+-----+  ]  +-----+  )  +-----+     +-----+  +  +-----+  =  +-----+
+			|  [  +-----+  {  +-----+  ,  |     |  \  +-----+  _  +-----+  /  |
+			+-----+  &  +-----+  }  +-----+     +-----+  @  +-----+  |  +-----+
+				+-----+     +-----+       NAV       +-----+     +-----+
+								+-----+              +-----+
+								|CAPS +-----+  +=====+     |
+								+-----+     |  | NAV +-----+
+									+-----+  +=====+                        */
+		nav_layer {
+			label = "Nav";
+			bindings = <
+
+				&kp SEMICOLON 		&kp COLON 			&kp LESS_THAN 			&kp GREATER_THAN 		&kp DOT 		&kp EXCLAMATION 	&kp QUESTION 	&kp SINGLE_QUOTE 	&kp DOUBLE_QUOTES 	&kp ASTERISK 
+				&kp LEFT_BRACKET 	&kp RIGHT_BRACKET 	&kp LEFT_PARENTHESIS 	&kp RIGHT_PARENTHESIS 	&kp COMMA 		&kp BACKSLASH		&kp PLUS 		&kp MINUS 			&kp EQUAL 			&kp SLASH
+									&kp AMPS 			&kp LEFT_BRACE 			&kp RIGHT_BRACE												&kp AT     		&kp UNDER        		 &kp PIPE	
+														&kp CAPS     		&trans        		 									&trans 			&trans 
+			>;
+		};
+
+		/*
+					+-----+                             +-----+
+			+-----+  ^  +-----+                 +-----+  8  +-----+
+		+-----+     +-----+     +-----+     +-----+  7  +-----+  9  +-----+
+		|     +-----+  v  +-----+ Hme |     |  #  +-----+  5  +-----+  %  |
+		+-----+  <  +-----+  >  +-----+     +-----+  4  +-----+  6  +-----+
+		|     +-----+     +-----+ END |     |  0  +-----+  2  +-----+     |
+		+-----+     +-----+     +-----+     +-----+  1  +-----+  3  +-----+
+			+-----+     +-----+       NUM       +-----+     +-----+
+							+-----+              +-----+
+							|     +=====+  +-----+ DEL |
+							+-----+ NUM |  |     +-----+
+								  +=====+  +-----+                        */
+
+		num_layer {
+			label = "Num";
+			bindings = <
+				&trans  &trans	&kp UP  &trans  &kp HOME       &kp HASH  &kp N7  &kp N8  &kp N9  &kp PRCNT
+				&trans  &kp LEFT  &kp DOWN  &kp RIGHT  &kp END       &kp N0   &kp N4  &kp N5  &kp N6  &trans
+						&trans  &trans  &trans                         &kp N1  &kp N2  &kp N3
+										&trans  &trans       &trans    &kp DEL
+			>;
+		};
+
+		sym_layer {
+			label = "Sym";
+			bindings = <
+				&kp LBRC   &kp AMPS &kp KP_MULTIPLY &kp LS(N9) &kp RBRC    &kp FSLH &kp LBRC &kp RBRC &kp PLUS  &trans
+				&kp COLON  &kp LS(N4) &kp LS(N5) &kp LS(N6) &kp PLUS       &kp BSLH &kp LPAR &kp RPAR &kp MINUS &trans
+						   &kp LS(N1) &kp LS(N2) &kp LS(N3)                         &kp LBKT &kp RBKT &kp KP_MULTIPLY
+												 &trans     &trans         &trans   &trans
+			>;
+		}; 
+/*              +-----+                             +-----+  
+		  +-----+  {  +-----+                 +-----+     +-----+
+	+-----+     +-----+  }  +-----+     +-----+     +-----+     +-----+
+	|     +-----+  (  +-----+     |     |     +-----+     +-----+     |
+	+-----+     +-----+  )  +-----+     +-----+     +-----+     +-----+
+	|     +-----+  [  +-----+     |     |     +-----+     +-----+     |
+	+-----+     +-----+  ]  +-----+     +-----+     +-----+     +-----+
+		  +-----+     +-----+       OTH       +-----+     +-----+
+						+-----+             +=====+
+						|     +-----+ +-----+ OTH |
+						+-----+     | |     +=====+
+							  +-----+ +-----+         */ 
+		oth_layer {
+			label = "Oth";
+			bindings = <
+				&kp ESC  &trans  &kp LBRC  &kp RBRC  &trans        &kp FSLH &trans &trans &trans &trans
+				&trans   &trans  &kp LPAR  &kp RPAR  &trans        &kp BSLH &trans &trans &trans &trans
+					     &trans  &kp LBKT  &kp RBKT                         &trans &trans &trans
+							               &trans    &trans        &trans   &trans
+			>;
+		};
+    };
+};
+
+
+
+
+
+
+
